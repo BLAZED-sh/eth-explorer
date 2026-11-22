@@ -9,9 +9,15 @@ const (
 	StatusReplaced = "replaced"
 )
 
+// AllStatuses lists every Status value. The pruner matches on it to use
+// idx_status_seen, so rows with a status missing here never expire.
+var AllStatuses = []string{StatusPending, StatusMined, StatusDropped, StatusReplaced}
+
 type Tx struct {
-	Hash         string  `gorm:"primaryKey;size:66" json:"hash"`
-	Sender       string  `gorm:"size:42;index:idx_sender_nonce,priority:1;index" json:"from"`
+	Hash string `gorm:"primaryKey;size:66" json:"hash"`
+	// No standalone sender index: idx_sender_nonce leads with sender and
+	// serves sender-only lookups too.
+	Sender       string  `gorm:"size:42;index:idx_sender_nonce,priority:1" json:"from"`
 	Recipient    *string `gorm:"size:42;index" json:"to"` // nil = contract creation
 	Nonce        uint64  `gorm:"index:idx_sender_nonce,priority:2" json:"nonce"`
 	ValueWei     string  `json:"valueWei"` // exact value; can exceed int64/float64

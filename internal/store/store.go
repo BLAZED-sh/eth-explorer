@@ -17,10 +17,10 @@ import (
 )
 
 const (
-	txBatchMax    = 200
-	txFlushEvery  = 250 * time.Millisecond
-	txChanBuf     = 4096
-	cmdChanBuf    = 256
+	txBatchMax   = 200
+	txFlushEvery = 250 * time.Millisecond
+	txChanBuf    = 4096
+	cmdChanBuf   = 256
 )
 
 type Store struct {
@@ -37,7 +37,9 @@ func Open(path string) (*Store, error) {
 		}
 	}
 	// _pragma DSN params are applied to every pooled connection.
-	dsn := fmt.Sprintf("%s?_pragma=journal_mode(WAL)&_pragma=synchronous(NORMAL)&_pragma=busy_timeout(5000)", path)
+	// journal_size_limit truncates the WAL file back to 64 MiB after each
+	// checkpoint reset, so it doesn't stay at its high-water mark.
+	dsn := fmt.Sprintf("%s?_pragma=journal_mode(WAL)&_pragma=synchronous(NORMAL)&_pragma=busy_timeout(5000)&_pragma=journal_size_limit(67108864)", path)
 	db, err := gorm.Open(sqlite.Open(dsn), &gorm.Config{
 		Logger: logger.Default.LogMode(logger.Silent),
 	})
@@ -45,6 +47,11 @@ func Open(path string) (*Store, error) {
 		return nil, err
 	}
 	if err := db.AutoMigrate(&models.Tx{}, &models.Block{}, &models.MempoolSnapshot{}); err != nil {
+		return nil, err
+	}
+	// AutoMigrate never drops indexes; remove the redundant sender index
+	// (covered by idx_sender_nonce) from databases created before it went.
+	if err := db.Exec("DROP INDEX IF EXISTS idx_txs_sender").Error; err != nil {
 		return nil, err
 	}
 	return &Store{
