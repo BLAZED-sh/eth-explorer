@@ -32,6 +32,10 @@ usePageMeta(() => {
       ? `Ethereum block #${fmtNum(b.number)} mined ${fmtTime(b.timestamp)}: ${b.txCount} transactions, ${fmtNum(b.gasUsed)} gas used (${(b.utilization * 100).toFixed(1)}% of limit), base fee ${fmtGwei(b.baseFeeGwei)} gwei, built by ${builderName(b.miner).name}.`
       : `Details for Ethereum block ${id.value}: transactions, gas usage, base fee, and builder.`,
     canonicalPath: `/block/${id.value}`,
+    // Per-entity pages are an unbounded, near-identical set: useful to visitors,
+    // but indexed at scale they read to Google as scaled content and count
+    // against the whole blazed.sh domain. Only the dashboard is indexable.
+    robots: "noindex, follow",
   };
 });
 

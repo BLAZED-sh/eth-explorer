@@ -63,6 +63,10 @@ usePageMeta(() => {
     title: `Ethereum Tx ${shortHash(hash.value, 10, 8)} · Blazed Explorer`,
     description,
     canonicalPath: `/tx/${hash.value.toLowerCase()}`,
+    // Per-entity pages are an unbounded, near-identical set: useful to visitors,
+    // but indexed at scale they read to Google as scaled content and count
+    // against the whole blazed.sh domain. Only the dashboard is indexable.
+    robots: "noindex, follow",
   };
 });
 

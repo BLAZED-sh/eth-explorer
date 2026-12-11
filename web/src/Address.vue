@@ -25,6 +25,10 @@ usePageMeta(() => {
     title: `${isContract ? "Ethereum Contract" : "Ethereum Address"} ${shortAddr(address.value, 8, 6)} · Blazed Explorer`,
     description: `Transactions, balance activity, and ${isContract ? "contract bytecode with decompilation" : "account details"} for Ethereum address ${address.value} on Blazed Explorer.`,
     canonicalPath: `/address/${address.value}`,
+    // Per-entity pages are an unbounded, near-identical set: useful to visitors,
+    // but indexed at scale they read to Google as scaled content and count
+    // against the whole blazed.sh domain. Only the dashboard is indexable.
+    robots: "noindex, follow",
   };
 });
 
