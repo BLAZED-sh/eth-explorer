@@ -87,6 +87,9 @@ make dev-web           # vite dev server on :5173 (proxies /api and /ws)
 | `RETENTION_HOURS` | `48` | prune txs older than this |
 | `MAX_POOL` | `10000` | in-memory pending pool cap |
 | `ALLOW_ORIGINS` | _(empty)_ | comma-separated CORS allowlist for API/WS; only needed for cross-origin frontends. `*` allows any |
+| `BLOCKED_UA` | _(empty)_ | regexp; requests with a matching User-Agent get 403 (see `.env.example` for a ready-made one) |
+| `WS_MAX_CLIENTS` | `500` | max concurrent live-stream WebSockets; `0` = unlimited |
+| `WS_MAX_AGE_MINUTES` | `60` | close a WebSocket after this long (open pages reconnect); `0` = never |
 | `TLS_CERT_FILE` | _(empty)_ | path to a TLS cert (PEM); takes precedence over ACME |
 | `TLS_KEY_FILE` | _(empty)_ | path to the matching TLS private key (PEM) |
 | `ACME_ENABLED` | `false` | obtain a Let's Encrypt cert via manual dns-01 |

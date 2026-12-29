@@ -37,7 +37,7 @@ func main() {
 	go st.RunWriter(ctx)
 	go st.RunPruner(ctx, cfg.Retention)
 
-	hub := api.NewHub(cfg.AllowOrigins)
+	hub := api.NewHub(cfg.AllowOrigins, cfg.WSMaxClients, cfg.WSMaxAge)
 	go hub.Run()
 
 	// The node may not be up yet; keep retrying until it is.

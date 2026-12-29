@@ -26,7 +26,7 @@ function select(t: Tab) {
   <section class="section-rule flex flex-col">
     <header class="mb-2 flex items-center justify-between">
       <div class="flex items-center gap-3">
-        <span class="h-2 w-2 shrink-0 rounded-full" :class="store.connected ? 'animate-pulse-dot bg-accent' : 'bg-red-500'" />
+        <span class="h-2 w-2 shrink-0 rounded-full" :class="store.connected ? 'animate-pulse-dot bg-accent' : store.idle ? 'bg-amber-400' : 'bg-red-500'" />
         <div class="relative inline-flex items-center rounded-lg border border-accent/15 bg-bg/50 p-0.5">
           <!-- sliding highlight: translates + morphs colour between the two tabs -->
           <span
@@ -53,7 +53,10 @@ function select(t: Tab) {
       </div>
       <div class="flex items-center gap-3">
         <transition name="fade">
-          <span v-if="tab === 'pending' && store.paused" class="rounded border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-amber-400">
+          <span v-if="store.idle" class="rounded border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-amber-400">
+            idle · move to resume
+          </span>
+          <span v-else-if="tab === 'pending' && store.paused" class="rounded border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-amber-400">
             paused<template v-if="store.pausedBuffer.length"> · {{ store.pausedBuffer.length }} new</template>
           </span>
         </transition>

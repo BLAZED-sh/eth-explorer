@@ -34,6 +34,8 @@ function dedupeByHash(txs: TxLite[]): TxLite[] {
 
 export const store = reactive({
   connected: false,
+  /** live stream stopped because the user has been inactive */
+  idle: false,
   chainId: 0,
   head: 0,
   gas: null as GasNow | null,
@@ -51,6 +53,17 @@ export const store = reactive({
 export function onStats(fn: StatsListener): () => void {
   statsListeners.add(fn);
   return () => statsListeners.delete(fn);
+}
+
+/** Fetch the latest block number for pages that don't open the live stream. */
+export async function loadHead() {
+  if (store.connected) return;
+  try {
+    const { blocks } = await api.blocks(1);
+    if (blocks[0]) store.head = Math.max(store.head, blocks[0].number);
+  } catch {
+    // the nav link just stays hidden or stale
+  }
 }
 
 export function applyHello(chainId: number, head: number, gas: GasNow, blocks: BlockMsg[], txs: TxLite[]) {

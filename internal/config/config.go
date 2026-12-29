@@ -21,6 +21,10 @@ type Config struct {
 	SiteURL string
 	// BlockedUA is a regexp; requests with a matching User-Agent get 403.
 	BlockedUA string
+	// WSMaxClients caps concurrent live-stream connections; 0 = unlimited.
+	WSMaxClients int
+	// WSMaxAge closes a live-stream connection after this long; 0 = never.
+	WSMaxAge time.Duration
 
 	// TLS / ACME. Explicit cert files take precedence; otherwise, when
 	// ACMEEnabled, a cert is obtained via a manual dns-01 flow and cached.
@@ -46,6 +50,8 @@ func Load() Config {
 		AllowOrigins: getenvList("ALLOW_ORIGINS"),
 		SiteURL:      strings.TrimSuffix(getenv("SITE_URL", "https://explorer.blazed.sh"), "/"),
 		BlockedUA:    os.Getenv("BLOCKED_UA"),
+		WSMaxClients: getenvInt("WS_MAX_CLIENTS", 500),
+		WSMaxAge:     time.Duration(getenvInt("WS_MAX_AGE_MINUTES", 60)) * time.Minute,
 
 		TLSCertFile:   os.Getenv("TLS_CERT_FILE"),
 		TLSKeyFile:    os.Getenv("TLS_KEY_FILE"),

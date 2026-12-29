@@ -3,7 +3,7 @@ import { onBeforeUnmount, onMounted, ref, watch } from "vue";
 import uPlot from "uplot";
 import "uplot/dist/uPlot.min.css";
 import { api } from "../api";
-import { onStats } from "../store";
+import { onStats, store } from "../store";
 import type { HistoryPoint, StatsMsg } from "../types";
 import { fmtGwei } from "../format";
 
@@ -139,8 +139,8 @@ function appendStats(s: StatsMsg) {
 
 const loading = ref(true);
 
-async function load() {
-  loading.value = true;
+async function load(quiet = false) {
+  loading.value = !quiet;
   try {
     const res = await api.history(win.value);
     data = toData(res.points);
@@ -164,7 +164,14 @@ onMounted(async () => {
   offStats = onStats(appendStats);
 });
 
-watch(win, load);
+watch(win, () => load());
+
+// The stream stops in hidden/idle tabs; refetch on reconnect to fill the gap.
+let wasConnected = store.connected;
+watch(() => store.connected, (now) => {
+  if (now && wasConnected) load(true).catch(() => {});
+  wasConnected ||= now;
+});
 
 onBeforeUnmount(() => {
   offStats?.();

@@ -51,7 +51,7 @@ func NewServer(st *store.Store, feed *ingest.Feed, hub *Hub, webDist fs.FS, allo
 	mux.HandleFunc("GET /sitemap-blocks.xml", s.handleBlocksSitemap)
 	mux.Handle("GET /", s.spaHandler(webDist))
 
-	return logMiddleware(blockUAMiddleware(blockedUA, corsMiddleware(allowOrigins, mux)))
+	return logMiddleware(blockUAMiddleware(blockedUA, corsMiddleware(allowOrigins, gzipMiddleware(mux))))
 }
 
 // logMiddleware logs one line per request. The swarm ingress hides client
@@ -81,7 +81,8 @@ func blockUAMiddleware(re *regexp.Regexp, next http.Handler) http.Handler {
 		return next
 	}
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if re.MatchString(r.UserAgent()) {
+		// Health probes often send no or a generic User-Agent.
+		if r.URL.Path != "/healthz" && re.MatchString(r.UserAgent()) {
 			http.Error(w, "forbidden", http.StatusForbidden)
 			return
 		}
